@@ -67,3 +67,85 @@ gateway's behaviour and should not be read as a statement about serving a large 
 | matplotlib | Figures | Yes |
 | Docker | `Dockerfile` for the gateway | **Written, not built or run** |
 | GitHub Actions | `.github/workflows/ci.yml` | **Written, not run** |
+
+## Quick start
+
+Needs a Rust toolchain, Go 1.22 or newer, Python 3.10 or newer, Node 22.18 or newer and a JDK 17 or newer.
+
+```bash
+pip install -r requirements.txt
+make build            # tokenizer (Rust), gateway (Go), Java client -> build/
+make model            # trains the tokenizer and the model -> artifacts/model  (about 10 seconds)
+make test             # every test suite, in every language
+bash scripts/demo.sh  # two model servers and the gateway; sends a few requests; prints usage from the ledger
+```
+
+Talking to the gateway:
+
+```bash
+curl -N 127.0.0.1:8080/v1/completions -H 'Authorization: Bearer team-a' \
+     -d '{"prompt": "the gateway forwarded", "max_tokens": 16, "stream": true}'
+```
+
+```text
+data: {"text":" a"}
+data: {"text":" heartbeat"}
+data: {"text":" under"}
+data: {"text":" load"}
+...
+data: {"backend":"replica-b","cached":false,"done":true,"finish_reason":"stop","id":"cmpl-1","usage":{"prompt_tokens":3,"completion_tokens":6,"total_tokens":9}}
+data: [DONE]
+```
+
+```ts
+import { GatewayClient } from "./sdk/typescript/src/client.ts";
+const client = new GatewayClient({ baseUrl: "http://127.0.0.1:8080", apiKey: "team-a", maxRateLimitRetries: 2 });
+for await (const piece of client.stream({ prompt: "the gateway forwarded", maxTokens: 16 })) process.stdout.write(piece);
+```
+
+```java
+GatewayClient client = new GatewayClient("http://127.0.0.1:8080", "team-a");
+Completion c = client.stream("the gateway forwarded", 16, 0.0, System.out::print);
+System.out.println(c.totalTokens() + " tokens, cached: " + c.cached());
+```
+
+The configuration file is described in [docs/configuration.md](docs/configuration.md).
+
+## How it fits together
+
+```text
+ TypeScript client ─┐                                              ┌─ model server (Python, PyTorch)
+ Java client ───────┼─►  gateway (Go)  ──── HTTP + event stream ──►├─ model server
+ curl ──────────────┘      │   │                                   └─ model server
+                           │   └─ cgo ─► libbpetok (Rust) ◄─ ctypes ─ every model server
+                           ▼
+                    ledger.ndjson ──► DuckDB ──► sql/usage.sql
+```
+
+One detail carries much of the design. The gateway must know how many tokens a prompt is *before* it
+forwards the request, to decide whether the key can afford it. The model server counts the same prompt with
+its tokenizer. If those two counts can differ, the ledger and the limits drift away from what the model
+actually did. Here they cannot differ, because both load the same compiled Rust library and the same merges
+file: the gateway through cgo, the model server through ctypes. The system tests check the two counts
+against each other on every request they make.
+
+## The request path
+
+For `POST /v1/completions`, in order:
+
+1. **Key.** `Authorization: Bearer <key>` must name a configured key, otherwise 401.
+2. **Validation.** Non-empty prompt, `max_tokens` within the configured limit, temperature in 0..2.
+3. **Request limit.** One request is taken from the key's requests-per-minute bucket, or 429 with
+   `Retry-After`.
+4. **Cache.** If the temperature is 0 the answer is looked up. A hit is returned at once (replayed as a
+   stream if the client asked for one) and costs no tokens. Sampled requests are never cached.
+5. **Token reservation.** Prompt tokens plus `max_tokens` are taken from the key's tokens-per-minute
+   bucket, or 429. The completion's real length is unknown at this point; `max_tokens` is its upper bound.
+6. **Generation.** A model server is chosen and its event stream is copied to the client piece by piece. If
+   the attempt fails *before any token has been sent to the client*, another server is tried. After the
+   first token, a retry would make the client see the beginning twice, so the failure is reported inside
+   the stream instead.
+7. **Refund.** The part of the reservation that was not used goes back to the bucket.
+8. **Ledger.** One JSON line: key, outcome, billed tokens, server, attempts, time to first token, total time.
+
+[docs/design.md](docs/design.md) goes through each part and the choices in it.
