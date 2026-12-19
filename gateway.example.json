@@ -1,0 +1,21 @@
+{
+  "listen": "127.0.0.1:8080",
+  "merges": "artifacts/model/merges.txt",
+  "backends": [
+    {"name": "replica-a", "url": "http://127.0.0.1:9001"},
+    {"name": "replica-b", "url": "http://127.0.0.1:9002"}
+  ],
+  "keys": {
+    "team-a": {"rpm": 600, "tpm": 60000},
+    "team-b": {"rpm": 60, "tpm": 6000},
+    "internal": {}
+  },
+  "cache": {"capacity": 1000, "ttl_seconds": 300, "normalise": false},
+  "retries": 2,
+  "balance": "least_inflight",
+  "breaker_failures": 3,
+  "breaker_cooldown_ms": 2000,
+  "upstream_timeout_ms": 30000,
+  "max_tokens_limit": 256,
+  "ledger": "artifacts/ledger.ndjson"
+}
