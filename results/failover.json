@@ -1,0 +1,1088 @@
+{
+  "seconds": 20,
+  "fail_at": 6,
+  "repair_at": 13,
+  "upstream_timeout_ms": 1000,
+  "runs": {
+    "crash / no retry": {
+      "requests": 1677,
+      "failed": 226,
+      "failed_before_first_token": 225,
+      "failed_mid_stream": 1,
+      "requests_during_outage": 584,
+      "failed_during_outage": 194,
+      "p50_ms_during_outage": 70.94746699976895,
+      "p95_ms_during_outage": 87.94682689963338,
+      "p95_ms_before_outage": 66.899856900136,
+      "requests_that_needed_a_second_server": 0,
+      "served_by_victim_after_repair": 167,
+      "timeline": [
+        {
+          "second": 0,
+          "requests": 83,
+          "failed": 0,
+          "p95_ms": 71.85216719999516
+        },
+        {
+          "second": 1,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 56.15868834997855
+        },
+        {
+          "second": 2,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 57.499686649543946
+        },
+        {
+          "second": 3,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 69.19609920059884
+        },
+        {
+          "second": 4,
+          "requests": 83,
+          "failed": 0,
+          "p95_ms": 64.13184479988558
+        },
+        {
+          "second": 5,
+          "requests": 85,
+          "failed": 2,
+          "p95_ms": 57.1786587999668
+        },
+        {
+          "second": 6,
+          "requests": 85,
+          "failed": 28,
+          "p95_ms": 73.31647559931298
+        },
+        {
+          "second": 7,
+          "requests": 86,
+          "failed": 29,
+          "p95_ms": 83.18352524952388
+        },
+        {
+          "second": 8,
+          "requests": 83,
+          "failed": 27,
+          "p95_ms": 78.99325219977982
+        },
+        {
+          "second": 9,
+          "requests": 84,
+          "failed": 28,
+          "p95_ms": 84.93982749996576
+        },
+        {
+          "second": 10,
+          "requests": 81,
+          "failed": 27,
+          "p95_ms": 89.40360199994757
+        },
+        {
+          "second": 11,
+          "requests": 83,
+          "failed": 28,
+          "p95_ms": 87.27580560025672
+        },
+        {
+          "second": 12,
+          "requests": 82,
+          "failed": 27,
+          "p95_ms": 82.60006574992076
+        },
+        {
+          "second": 13,
+          "requests": 81,
+          "failed": 27,
+          "p95_ms": 79.63919000030728
+        },
+        {
+          "second": 14,
+          "requests": 82,
+          "failed": 3,
+          "p95_ms": 73.75256669997725
+        },
+        {
+          "second": 15,
+          "requests": 83,
+          "failed": 0,
+          "p95_ms": 71.36630070044703
+        },
+        {
+          "second": 16,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 65.85194300041621
+        },
+        {
+          "second": 17,
+          "requests": 86,
+          "failed": 0,
+          "p95_ms": 58.02320800034977
+        },
+        {
+          "second": 18,
+          "requests": 87,
+          "failed": 0,
+          "p95_ms": 51.77992959979747
+        },
+        {
+          "second": 19,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 61.52455720020953
+        }
+      ]
+    },
+    "crash / retry": {
+      "requests": 1479,
+      "failed": 1,
+      "failed_before_first_token": 0,
+      "failed_mid_stream": 1,
+      "requests_during_outage": 400,
+      "failed_during_outage": 0,
+      "p50_ms_during_outage": 69.80260499994984,
+      "p95_ms_during_outage": 72.65111130068362,
+      "p95_ms_before_outage": 61.900101399714906,
+      "requests_that_needed_a_second_server": 227,
+      "served_by_victim_after_repair": 174,
+      "timeline": [
+        {
+          "second": 0,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 68.42707939940738
+        },
+        {
+          "second": 1,
+          "requests": 83,
+          "failed": 0,
+          "p95_ms": 61.808370000653674
+        },
+        {
+          "second": 2,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 56.3462520005487
+        },
+        {
+          "second": 3,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 56.49302175033881
+        },
+        {
+          "second": 4,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 58.092323449955074
+        },
+        {
+          "second": 5,
+          "requests": 83,
+          "failed": 1,
+          "p95_ms": 56.54754500028503
+        },
+        {
+          "second": 6,
+          "requests": 57,
+          "failed": 0,
+          "p95_ms": 72.91797060006502
+        },
+        {
+          "second": 7,
+          "requests": 57,
+          "failed": 0,
+          "p95_ms": 72.22849459994904
+        },
+        {
+          "second": 8,
+          "requests": 57,
+          "failed": 0,
+          "p95_ms": 73.26074320008047
+        },
+        {
+          "second": 9,
+          "requests": 56,
+          "failed": 0,
+          "p95_ms": 72.88338950002071
+        },
+        {
+          "second": 10,
+          "requests": 58,
+          "failed": 0,
+          "p95_ms": 70.69118780004828
+        },
+        {
+          "second": 11,
+          "requests": 57,
+          "failed": 0,
+          "p95_ms": 72.650380199957
+        },
+        {
+          "second": 12,
+          "requests": 58,
+          "failed": 0,
+          "p95_ms": 70.15373199988062
+        },
+        {
+          "second": 13,
+          "requests": 58,
+          "failed": 0,
+          "p95_ms": 72.76030749985694
+        },
+        {
+          "second": 14,
+          "requests": 87,
+          "failed": 0,
+          "p95_ms": 55.354818400337535
+        },
+        {
+          "second": 15,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 51.33142839986249
+        },
+        {
+          "second": 16,
+          "requests": 87,
+          "failed": 0,
+          "p95_ms": 50.44044170017514
+        },
+        {
+          "second": 17,
+          "requests": 86,
+          "failed": 0,
+          "p95_ms": 50.89617825001369
+        },
+        {
+          "second": 18,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 55.938506800157484
+        },
+        {
+          "second": 19,
+          "requests": 87,
+          "failed": 0,
+          "p95_ms": 62.03168550000555
+        }
+      ]
+    },
+    "crash / retry + breaker": {
+      "requests": 1373,
+      "failed": 1,
+      "failed_before_first_token": 0,
+      "failed_mid_stream": 1,
+      "requests_during_outage": 308,
+      "failed_during_outage": 0,
+      "p50_ms_during_outage": 103.87261549976756,
+      "p95_ms_during_outage": 139.53722639971602,
+      "p95_ms_before_outage": 65.94673950003198,
+      "requests_that_needed_a_second_server": 5,
+      "served_by_victim_after_repair": 166,
+      "timeline": [
+        {
+          "second": 0,
+          "requests": 88,
+          "failed": 0,
+          "p95_ms": 67.70685554956799
+        },
+        {
+          "second": 1,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 65.73931970019657
+        },
+        {
+          "second": 2,
+          "requests": 87,
+          "failed": 0,
+          "p95_ms": 59.74336330000369
+        },
+        {
+          "second": 3,
+          "requests": 87,
+          "failed": 0,
+          "p95_ms": 58.96831560003193
+        },
+        {
+          "second": 4,
+          "requests": 87,
+          "failed": 0,
+          "p95_ms": 55.384897000294586
+        },
+        {
+          "second": 5,
+          "requests": 87,
+          "failed": 1,
+          "p95_ms": 53.293928599941864
+        },
+        {
+          "second": 6,
+          "requests": 47,
+          "failed": 0,
+          "p95_ms": 139.48545250023017
+        },
+        {
+          "second": 7,
+          "requests": 44,
+          "failed": 0,
+          "p95_ms": 138.01297494928804
+        },
+        {
+          "second": 8,
+          "requests": 44,
+          "failed": 0,
+          "p95_ms": 138.88523920022635
+        },
+        {
+          "second": 9,
+          "requests": 43,
+          "failed": 0,
+          "p95_ms": 138.13780019945625
+        },
+        {
+          "second": 10,
+          "requests": 43,
+          "failed": 0,
+          "p95_ms": 141.8029198007389
+        },
+        {
+          "second": 11,
+          "requests": 43,
+          "failed": 0,
+          "p95_ms": 138.6555126998246
+        },
+        {
+          "second": 12,
+          "requests": 44,
+          "failed": 0,
+          "p95_ms": 138.66258534940243
+        },
+        {
+          "second": 13,
+          "requests": 42,
+          "failed": 0,
+          "p95_ms": 146.3254726998457
+        },
+        {
+          "second": 14,
+          "requests": 77,
+          "failed": 0,
+          "p95_ms": 102.81174200026726
+        },
+        {
+          "second": 15,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 71.22815540014926
+        },
+        {
+          "second": 16,
+          "requests": 87,
+          "failed": 0,
+          "p95_ms": 69.12063909967401
+        },
+        {
+          "second": 17,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 63.50039670064688
+        },
+        {
+          "second": 18,
+          "requests": 87,
+          "failed": 0,
+          "p95_ms": 67.21101329994781
+        },
+        {
+          "second": 19,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 62.485301249762415
+        }
+      ]
+    },
+    "crash / retry + breaker + least in-flight": {
+      "requests": 1481,
+      "failed": 1,
+      "failed_before_first_token": 0,
+      "failed_mid_stream": 1,
+      "requests_during_outage": 399,
+      "failed_during_outage": 0,
+      "p50_ms_during_outage": 69.8368710000068,
+      "p95_ms_during_outage": 73.51866250055537,
+      "p95_ms_before_outage": 67.40976750006666,
+      "requests_that_needed_a_second_server": 5,
+      "served_by_victim_after_repair": 171,
+      "timeline": [
+        {
+          "second": 0,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 72.03087440029776
+        },
+        {
+          "second": 1,
+          "requests": 87,
+          "failed": 0,
+          "p95_ms": 61.31060630041247
+        },
+        {
+          "second": 2,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 55.955727000582556
+        },
+        {
+          "second": 3,
+          "requests": 86,
+          "failed": 0,
+          "p95_ms": 62.34619700035182
+        },
+        {
+          "second": 4,
+          "requests": 82,
+          "failed": 0,
+          "p95_ms": 67.27893084985226
+        },
+        {
+          "second": 5,
+          "requests": 87,
+          "failed": 1,
+          "p95_ms": 67.95082230046319
+        },
+        {
+          "second": 6,
+          "requests": 55,
+          "failed": 0,
+          "p95_ms": 79.54567780043362
+        },
+        {
+          "second": 7,
+          "requests": 57,
+          "failed": 0,
+          "p95_ms": 71.71283799980301
+        },
+        {
+          "second": 8,
+          "requests": 57,
+          "failed": 0,
+          "p95_ms": 71.09783140040236
+        },
+        {
+          "second": 9,
+          "requests": 57,
+          "failed": 0,
+          "p95_ms": 71.39328459979879
+        },
+        {
+          "second": 10,
+          "requests": 58,
+          "failed": 0,
+          "p95_ms": 70.86070094942443
+        },
+        {
+          "second": 11,
+          "requests": 57,
+          "failed": 0,
+          "p95_ms": 72.18960679947486
+        },
+        {
+          "second": 12,
+          "requests": 58,
+          "failed": 0,
+          "p95_ms": 70.08380355032386
+        },
+        {
+          "second": 13,
+          "requests": 56,
+          "failed": 0,
+          "p95_ms": 77.36225350026871
+        },
+        {
+          "second": 14,
+          "requests": 83,
+          "failed": 0,
+          "p95_ms": 69.40679529998306
+        },
+        {
+          "second": 15,
+          "requests": 87,
+          "failed": 0,
+          "p95_ms": 69.7731873995508
+        },
+        {
+          "second": 16,
+          "requests": 87,
+          "failed": 0,
+          "p95_ms": 60.40257489967189
+        },
+        {
+          "second": 17,
+          "requests": 86,
+          "failed": 0,
+          "p95_ms": 60.32128000015291
+        },
+        {
+          "second": 18,
+          "requests": 86,
+          "failed": 0,
+          "p95_ms": 50.875878499937244
+        },
+        {
+          "second": 19,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 57.33732339958806
+        }
+      ]
+    },
+    "hang / no retry": {
+      "requests": 1134,
+      "failed": 24,
+      "failed_before_first_token": 23,
+      "failed_mid_stream": 1,
+      "requests_during_outage": 78,
+      "failed_during_outage": 22,
+      "p50_ms_during_outage": 37.183367000125145,
+      "p95_ms_during_outage": 763.7648504994559,
+      "p95_ms_before_outage": 64.68739919964719,
+      "requests_that_needed_a_second_server": 0,
+      "served_by_victim_after_repair": 185,
+      "timeline": [
+        {
+          "second": 0,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 69.5728966000388
+        },
+        {
+          "second": 1,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 51.88797119935771
+        },
+        {
+          "second": 2,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 56.50365630026499
+        },
+        {
+          "second": 3,
+          "requests": 82,
+          "failed": 0,
+          "p95_ms": 54.771105099734996
+        },
+        {
+          "second": 4,
+          "requests": 83,
+          "failed": 0,
+          "p95_ms": 60.567232399353095
+        },
+        {
+          "second": 5,
+          "requests": 82,
+          "failed": 2,
+          "p95_ms": 65.32410249942586
+        },
+        {
+          "second": 6,
+          "requests": 9,
+          "failed": 3,
+          "p95_ms": 1001.2660511998547
+        },
+        {
+          "second": 7,
+          "requests": 10,
+          "failed": 3,
+          "p95_ms": 1001.4357312500124
+        },
+        {
+          "second": 8,
+          "requests": 11,
+          "failed": 4,
+          "p95_ms": 1001.0265249998156
+        },
+        {
+          "second": 9,
+          "requests": 12,
+          "failed": 4,
+          "p95_ms": 1001.5116096003112
+        },
+        {
+          "second": 10,
+          "requests": 12,
+          "failed": 4,
+          "p95_ms": 1001.1793774999205
+        },
+        {
+          "second": 11,
+          "requests": 12,
+          "failed": 4,
+          "p95_ms": 1001.3820523999129
+        },
+        {
+          "second": 12,
+          "requests": 12,
+          "failed": 0,
+          "p95_ms": 827.5761242000954
+        },
+        {
+          "second": 13,
+          "requests": 59,
+          "failed": 0,
+          "p95_ms": 74.99709850008003
+        },
+        {
+          "second": 14,
+          "requests": 79,
+          "failed": 0,
+          "p95_ms": 77.7999173003991
+        },
+        {
+          "second": 15,
+          "requests": 81,
+          "failed": 0,
+          "p95_ms": 72.77066799997556
+        },
+        {
+          "second": 16,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 70.34088699938366
+        },
+        {
+          "second": 17,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 71.00467455011311
+        },
+        {
+          "second": 18,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 68.08182934987599
+        },
+        {
+          "second": 19,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 63.2893689004959
+        }
+      ]
+    },
+    "hang / retry": {
+      "requests": 1163,
+      "failed": 1,
+      "failed_before_first_token": 0,
+      "failed_mid_stream": 1,
+      "requests_during_outage": 75,
+      "failed_during_outage": 0,
+      "p50_ms_during_outage": 35.6499609997627,
+      "p95_ms_during_outage": 1036.2545771997247,
+      "p95_ms_before_outage": 59.63047525028742,
+      "requests_that_needed_a_second_server": 23,
+      "served_by_victim_after_repair": 190,
+      "timeline": [
+        {
+          "second": 0,
+          "requests": 87,
+          "failed": 0,
+          "p95_ms": 67.74542109960748
+        },
+        {
+          "second": 1,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 58.88298820027558
+        },
+        {
+          "second": 2,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 55.45738079981675
+        },
+        {
+          "second": 3,
+          "requests": 87,
+          "failed": 0,
+          "p95_ms": 54.4379799998751
+        },
+        {
+          "second": 4,
+          "requests": 86,
+          "failed": 0,
+          "p95_ms": 51.844988250195456
+        },
+        {
+          "second": 5,
+          "requests": 87,
+          "failed": 1,
+          "p95_ms": 53.7859531002141
+        },
+        {
+          "second": 6,
+          "requests": 9,
+          "failed": 0,
+          "p95_ms": 1036.3395270002002
+        },
+        {
+          "second": 7,
+          "requests": 11,
+          "failed": 0,
+          "p95_ms": 1036.3143075001062
+        },
+        {
+          "second": 8,
+          "requests": 14,
+          "failed": 0,
+          "p95_ms": 1036.2854214001345
+        },
+        {
+          "second": 9,
+          "requests": 8,
+          "failed": 0,
+          "p95_ms": 1035.6324964002397
+        },
+        {
+          "second": 10,
+          "requests": 11,
+          "failed": 0,
+          "p95_ms": 1036.036372000126
+        },
+        {
+          "second": 11,
+          "requests": 11,
+          "failed": 0,
+          "p95_ms": 1035.7042394994096
+        },
+        {
+          "second": 12,
+          "requests": 11,
+          "failed": 0,
+          "p95_ms": 790.4189629998655
+        },
+        {
+          "second": 13,
+          "requests": 56,
+          "failed": 0,
+          "p95_ms": 70.06528175020321
+        },
+        {
+          "second": 14,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 70.25940219973563
+        },
+        {
+          "second": 15,
+          "requests": 87,
+          "failed": 0,
+          "p95_ms": 68.91474530011692
+        },
+        {
+          "second": 16,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 65.83590220016049
+        },
+        {
+          "second": 17,
+          "requests": 86,
+          "failed": 0,
+          "p95_ms": 57.47316699989824
+        },
+        {
+          "second": 18,
+          "requests": 87,
+          "failed": 0,
+          "p95_ms": 56.82188670043615
+        },
+        {
+          "second": 19,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 55.78919939980551
+        }
+      ]
+    },
+    "hang / retry + breaker": {
+      "requests": 1364,
+      "failed": 1,
+      "failed_before_first_token": 0,
+      "failed_mid_stream": 1,
+      "requests_during_outage": 266,
+      "failed_during_outage": 0,
+      "p50_ms_during_outage": 103.20268899977236,
+      "p95_ms_during_outage": 141.05019200019342,
+      "p95_ms_before_outage": 66.74705575023836,
+      "requests_that_needed_a_second_server": 5,
+      "served_by_victim_after_repair": 195,
+      "timeline": [
+        {
+          "second": 0,
+          "requests": 88,
+          "failed": 0,
+          "p95_ms": 66.84201130042311
+        },
+        {
+          "second": 1,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 66.43423744963002
+        },
+        {
+          "second": 2,
+          "requests": 86,
+          "failed": 0,
+          "p95_ms": 61.760739750297944
+        },
+        {
+          "second": 3,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 53.39199939990066
+        },
+        {
+          "second": 4,
+          "requests": 86,
+          "failed": 0,
+          "p95_ms": 59.11296699969171
+        },
+        {
+          "second": 5,
+          "requests": 84,
+          "failed": 1,
+          "p95_ms": 69.18788355019387
+        },
+        {
+          "second": 6,
+          "requests": 8,
+          "failed": 0,
+          "p95_ms": 1078.118417699534
+        },
+        {
+          "second": 7,
+          "requests": 44,
+          "failed": 0,
+          "p95_ms": 105.33233400060453
+        },
+        {
+          "second": 8,
+          "requests": 42,
+          "failed": 0,
+          "p95_ms": 140.72578520062962
+        },
+        {
+          "second": 9,
+          "requests": 44,
+          "failed": 0,
+          "p95_ms": 139.93552625033772
+        },
+        {
+          "second": 10,
+          "requests": 43,
+          "failed": 0,
+          "p95_ms": 104.70163840027453
+        },
+        {
+          "second": 11,
+          "requests": 43,
+          "failed": 0,
+          "p95_ms": 141.59990339958313
+        },
+        {
+          "second": 12,
+          "requests": 42,
+          "failed": 0,
+          "p95_ms": 141.32465434995538
+        },
+        {
+          "second": 13,
+          "requests": 80,
+          "failed": 0,
+          "p95_ms": 72.53093424992585
+        },
+        {
+          "second": 14,
+          "requests": 83,
+          "failed": 0,
+          "p95_ms": 72.06383999946411
+        },
+        {
+          "second": 15,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 68.77636840004016
+        },
+        {
+          "second": 16,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 64.41626500018174
+        },
+        {
+          "second": 17,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 61.326622350270554
+        },
+        {
+          "second": 18,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 57.188492600289464
+        },
+        {
+          "second": 19,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 56.09128765008791
+        }
+      ]
+    },
+    "hang / retry + breaker + least in-flight": {
+      "requests": 1472,
+      "failed": 1,
+      "failed_before_first_token": 0,
+      "failed_mid_stream": 1,
+      "requests_during_outage": 388,
+      "failed_during_outage": 0,
+      "p50_ms_during_outage": 70.8136669995838,
+      "p95_ms_during_outage": 74.3184562497845,
+      "p95_ms_before_outage": 65.6610772005024,
+      "requests_that_needed_a_second_server": 4,
+      "served_by_victim_after_repair": 193,
+      "timeline": [
+        {
+          "second": 0,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 66.83891500015307
+        },
+        {
+          "second": 1,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 61.85392779980248
+        },
+        {
+          "second": 2,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 61.415016099817876
+        },
+        {
+          "second": 3,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 60.518700150169025
+        },
+        {
+          "second": 4,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 58.514283249769505
+        },
+        {
+          "second": 5,
+          "requests": 82,
+          "failed": 1,
+          "p95_ms": 68.60509700013608
+        },
+        {
+          "second": 6,
+          "requests": 56,
+          "failed": 0,
+          "p95_ms": 38.45333425033459
+        },
+        {
+          "second": 7,
+          "requests": 55,
+          "failed": 0,
+          "p95_ms": 45.25638899985999
+        },
+        {
+          "second": 8,
+          "requests": 54,
+          "failed": 0,
+          "p95_ms": 74.45286534966726
+        },
+        {
+          "second": 9,
+          "requests": 56,
+          "failed": 0,
+          "p95_ms": 75.68781650070378
+        },
+        {
+          "second": 10,
+          "requests": 56,
+          "failed": 0,
+          "p95_ms": 72.93012324998926
+        },
+        {
+          "second": 11,
+          "requests": 55,
+          "failed": 0,
+          "p95_ms": 74.27544639986081
+        },
+        {
+          "second": 12,
+          "requests": 56,
+          "failed": 0,
+          "p95_ms": 73.92514124990157
+        },
+        {
+          "second": 13,
+          "requests": 78,
+          "failed": 0,
+          "p95_ms": 73.04808529975162
+        },
+        {
+          "second": 14,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 72.07365839981321
+        },
+        {
+          "second": 15,
+          "requests": 84,
+          "failed": 0,
+          "p95_ms": 69.431787700114
+        },
+        {
+          "second": 16,
+          "requests": 83,
+          "failed": 0,
+          "p95_ms": 70.23896190003143
+        },
+        {
+          "second": 17,
+          "requests": 85,
+          "failed": 0,
+          "p95_ms": 72.48176560005959
+        },
+        {
+          "second": 18,
+          "requests": 81,
+          "failed": 0,
+          "p95_ms": 72.600925000188
+        },
+        {
+          "second": 19,
+          "requests": 86,
+          "failed": 0,
+          "p95_ms": 68.80394200061346
+        }
+      ]
+    }
+  }
+}
