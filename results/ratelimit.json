@@ -1,0 +1,52 @@
+{
+  "seconds": 30,
+  "tokens_per_minute": 3000,
+  "max_tokens": 32,
+  "refund_unused": {
+    "served": 461,
+    "refused": 10603,
+    "tokens_used": 4469,
+    "allowance": 4500.0,
+    "utilisation": 0.9931111111111111,
+    "tokens_per_served_request": 9.6941431670282,
+    "reserved_per_request": 35.0,
+    "peak_tokens_in_60s_from_ledger": 4469,
+    "other_failures": 0
+  },
+  "reserve_only": {
+    "served": 128,
+    "refused": 11169,
+    "tokens_used": 1226,
+    "allowance": 4500.0,
+    "utilisation": 0.27244444444444443,
+    "tokens_per_served_request": 9.578125,
+    "reserved_per_request": 35.0,
+    "peak_tokens_in_60s_from_ledger": 1226,
+    "other_failures": 0
+  },
+  "fairness": {
+    "alone": {
+      "polite_requests": 64,
+      "polite_p50_ms": 26.020710000011604,
+      "polite_p95_ms": 28.040775050203592
+    },
+    "no_limits": {
+      "greedy_tokens_per_minute_limit": null,
+      "polite_requests": 108,
+      "polite_failures": 0,
+      "polite_p50_ms": 88.14481750005143,
+      "polite_p95_ms": 99.12367615033872,
+      "greedy_served": 1551,
+      "greedy_refused": 0
+    },
+    "greedy_limited": {
+      "greedy_tokens_per_minute_limit": 6000,
+      "polite_requests": 134,
+      "polite_failures": 0,
+      "polite_p50_ms": 25.264703999710036,
+      "polite_p95_ms": 97.00444299951414,
+      "greedy_served": 887,
+      "greedy_refused": 2845
+    }
+  }
+}
