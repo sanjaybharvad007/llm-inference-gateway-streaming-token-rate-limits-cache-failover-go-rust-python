@@ -1,0 +1,66 @@
+{
+  "fast_token_delay_ms": 3,
+  "slow_token_delay_ms": 12,
+  "runs": [
+    {
+      "policy": "round_robin",
+      "clients": 1,
+      "requests": 238,
+      "requests_per_second": 19.833333333333332,
+      "mean_ms": 50.451041037835424,
+      "p50_ms": 51.519377999738936,
+      "p95_ms": 78.46846700017522,
+      "share_to_slow_replica": 0.5
+    },
+    {
+      "policy": "least_inflight",
+      "clients": 1,
+      "requests": 234,
+      "requests_per_second": 19.5,
+      "mean_ms": 51.34363967098167,
+      "p50_ms": 52.35668649993386,
+      "p95_ms": 79.83133900029316,
+      "share_to_slow_replica": 0.5
+    },
+    {
+      "policy": "round_robin",
+      "clients": 2,
+      "requests": 309,
+      "requests_per_second": 25.75,
+      "mean_ms": 77.9380334724684,
+      "p50_ms": 83.20271699994919,
+      "p95_ms": 132.85869939991244,
+      "share_to_slow_replica": 0.5016181229773463
+    },
+    {
+      "policy": "least_inflight",
+      "clients": 2,
+      "requests": 673,
+      "requests_per_second": 56.083333333333336,
+      "mean_ms": 35.70221213075784,
+      "p50_ms": 23.205114999655052,
+      "p95_ms": 77.86441299995204,
+      "share_to_slow_replica": 0.2303120356612184
+    },
+    {
+      "policy": "round_robin",
+      "clients": 4,
+      "requests": 312,
+      "requests_per_second": 26.0,
+      "mean_ms": 155.18032040384136,
+      "p50_ms": 66.75879200020063,
+      "p95_ms": 290.911879499663,
+      "share_to_slow_replica": 0.5
+    },
+    {
+      "policy": "least_inflight",
+      "clients": 4,
+      "requests": 667,
+      "requests_per_second": 55.583333333333336,
+      "mean_ms": 72.17075608846851,
+      "p50_ms": 47.383390999129915,
+      "p95_ms": 157.00500780003495,
+      "share_to_slow_replica": 0.23238380809595202
+    }
+  ]
+}
