@@ -91,3 +91,59 @@ def test_token_limit_counts_real_usage(model_dir, tok):
             served += 1
         assert served >= 5, "without refunds only two requests reserving 43 tokens each would fit in 100"
         assert 100 - 43 < used <= 100 + 5                    # stopped when 43 could no longer be reserved; a little refills meanwhile
+
+
+def test_failover_when_a_replica_is_killed(model_dir):
+    with cluster.Cluster(model_dir, replicas=2, config={"breaker_failures": 2, "breaker_cooldown_ms": 300}) as c:
+        assert client.complete(c.url, KEY, "the service", max_tokens=4).ok
+        c.replicas[0].kill()
+        results = [client.complete(c.url, KEY, p, max_tokens=4, stream=True) for p in corpus.prompts(12, seed=5)]
+        assert all(r.ok for r in results), [r.error for r in results if not r.ok]
+        rows = c.records()[1:]
+        assert {r["backend"] for r in rows} == {"replica-1"}
+        assert sum(r["attempts"] == 2 for r in rows) >= 1, "the dead replica should have been tried and retried past"
+        with urllib.request.urlopen(c.url + "/health") as r:
+            states = {b["name"]: b["breaker"] for b in json.load(r)["backends"]}
+        assert states["replica-0"] in ("open", "half-open") and states["replica-1"] == "closed"
+        c.replicas[0].start()
+        time.sleep(0.4)                                       # past the cooldown: the next request to it is the trial
+        for p in corpus.prompts(10, seed=6):
+            assert client.complete(c.url, KEY, p, max_tokens=4).ok
+        assert "replica-0" in {r["backend"] for r in c.records()[-10:]}, "a recovered replica should take traffic again"
+
+
+def test_all_replicas_down(model_dir):
+    with cluster.Cluster(model_dir, replicas=1, keys={"k": {"tpm": 50}}, config={"breaker_failures": 100}) as c:
+        c.replicas[0].kill()
+        for _ in range(5):
+            out = client.complete(c.url, "k", "the service", max_tokens=30)
+            assert out.status == 502
+        c.replicas[0].start()
+        assert client.complete(c.url, "k", "the service", max_tokens=30).ok, "failed requests must not consume the allowance"
+
+
+def test_ledger_agrees_with_what_clients_saw(model_dir):
+    with cluster.Cluster(model_dir, keys={"a": {}, "b": {"rpm": 3}}, config={"cache": {"capacity": 100}}) as c:
+        seen = {"a": [0, 0], "b": [0, 0]}
+        for i, prompt in enumerate(corpus.prompts(10, seed=7) + corpus.prompts(10, seed=7)):
+            key = "ab"[i % 2]
+            out = client.complete(c.url, key, prompt, max_tokens=8)
+            if out.ok and not out.final["cached"]:
+                seen[key][0] += out.final["usage"]["prompt_tokens"]
+                seen[key][1] += out.final["usage"]["completion_tokens"]
+        client.complete(c.url, "nobody", "x")
+        con = ledger.connect(c.ledger)
+        usage = {r["key"]: r for r in ledger.run(con, "usage_by_key")}
+        for key in "ab":
+            assert (usage[key]["prompt_tokens"], usage[key]["completion_tokens"]) == tuple(seen[key])
+        assert usage["a"]["requests"] == 10 and usage["a"]["served_from_cache"] > 0
+        assert usage["b"]["rate_limited"] == 7
+        outcomes = {r["outcome"]: r["requests"] for r in ledger.run(con, "outcomes")}
+        assert outcomes["unauthorized"] == 1 and sum(outcomes.values()) == 21
+
+
+def test_metrics_endpoint(cl):
+    client.complete(cl.url, KEY, "the service", max_tokens=2)
+    with urllib.request.urlopen(cl.url + "/metrics") as r:
+        text = r.read().decode()
+    assert 'gateway_requests_total{outcome="ok"}' in text and "gateway_prompt_tokens_total" in text
