@@ -219,3 +219,77 @@ The allowance is the full bucket at the start (3,000) plus the refill over 30 se
 variant ever exceeded it; the busiest 60-second window in the ledger, computed in SQL, was 4,469 tokens.
 That window also shows the other property of a token bucket: a key can spend up to twice its per-minute
 figure in its first minute.
+
+### 5. Per-key limits protect the median and not the tail
+
+A polite client (one request every 100 ms) shared two model servers with six greedy clients sending as fast
+as they could.
+
+| | Polite client median | Polite client 95th percentile |
+|---|---|---|
+| Alone on the system | 26.0 ms | 28.0 ms |
+| With the greedy clients, no limits | 88.1 ms | 99.1 ms |
+| Greedy key limited to 6,000 tokens per minute | 25.3 ms | 97.0 ms |
+
+The limit restored the median completely. The 95th percentile hardly moved, because the greedy key's
+bucket starts full: for the first seconds of the 20-second run it was entitled to its whole burst, and the
+polite client queued behind it just as before. A limit bounds the average rate; it says nothing about the
+first burst. Fixing the tail needs something this gateway does not have, such as a cap on concurrent
+requests per key.
+
+### 6. The exact cache saves 91% of tokens; the loose one buys 5 more points with wrong answers
+
+The workload is 3,000 requests over 100 prompts with a skewed popularity, typed sloppily: 15% capitalise
+the first letter and 15% double a space, giving 259 distinct strings.
+
+| Cache | Requests served from cache | Tokens saved | Hits that returned a different text than the model would | Mean latency |
+|---|---|---|---|---|
+| None | 0% | 0% | | 5.34 ms |
+| Exact match | 91.4% | 91.1% | 0 | 0.69 ms |
+| Case and spacing ignored | 96.7% | 96.7% | 332 (11.4% of hits) | 0.40 ms |
+
+The model does not treat `The service returned` and `the service returned` as the same prompt, so folding
+them together returns, one time in nine, a completion the model would not have produced. Whether that
+matters depends on the application; the point is that it is measurable and was not zero. The 91% is a
+property of this workload (few prompts, heavily repeated) and would be far lower on real traffic.
+
+![Cache hit rate against capacity](results/figures/cache_capacity.png)
+
+With room for 40 of the 259 distinct prompts the exact cache still served 54% of requests, because the
+popular prompts are the ones that stay in a least-recently-used cache.
+
+### 7. Retry hides a crash; it takes a breaker to hide a hang
+
+Three model servers, four streaming clients, 20 seconds. At 6 seconds one server fails; at 13 it comes
+back. A crash refuses connections at once. A hang accepts them and never answers, so each attempt waits for
+the 1-second upstream timeout.
+
+![p95 latency per second during a failure](results/figures/failover_timeline.png)
+
+| Failure | Configuration | Requests during outage | Failed | Median | 95th percentile |
+|---|---|---|---|---|---|
+| Crash | No retry | 584 | 194 | 71 ms | 88 ms |
+| Crash | Retry | 400 | 0 | 70 ms | 73 ms |
+| Crash | Retry + breaker (round robin) | 308 | 0 | 104 ms | 140 ms |
+| Crash | Retry + breaker + least in-flight | 399 | 0 | 70 ms | 74 ms |
+| Hang | No retry | 78 | 22 | 37 ms | 764 ms |
+| Hang | Retry | 75 | 0 | 36 ms | 1,036 ms |
+| Hang | Retry + breaker (round robin) | 266 | 0 | 103 ms | 141 ms |
+| Hang | Retry + breaker + least in-flight | 388 | 0 | 71 ms | 74 ms |
+
+Three things in this table:
+
+- **For a crash, retry is the whole answer.** A refused connection costs microseconds, so trying the dead
+  server first on a third of requests is invisible. The breaker adds nothing here.
+- **For a hang, retry makes every third request take a second.** No request fails, and throughput drops by
+  a factor of five (75 requests in 7 seconds against 400), because the clients spend their time waiting for
+  timeouts. The breaker stops sending requests to the hung server after three failures and probes it with
+  one request every 2 seconds.
+- **The breaker with round robin is slower than it should be.** A round robin that skips an unavailable
+  server gives its turn to the next one in line, which then receives two thirds of the traffic while the
+  third server receives one third. With servers that handle one generation at a time, that imbalance is a
+  queue. Least-in-flight spreads the two survivors evenly. This is pinned down as a unit test
+  (`TestRoundRobinSkipDoublesTheNextBackendsShare`) so that the behaviour is documented, not hidden.
+
+In all eight runs exactly one request failed that no configuration could save: the one whose stream was in
+progress on the server at the moment it failed. Its client had already received tokens.
