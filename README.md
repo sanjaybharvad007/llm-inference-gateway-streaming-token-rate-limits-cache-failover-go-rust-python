@@ -149,3 +149,73 @@ For `POST /v1/completions`, in order:
 8. **Ledger.** One JSON line: key, outcome, billed tokens, server, attempts, time to first token, total time.
 
 [docs/design.md](docs/design.md) goes through each part and the choices in it.
+
+## Findings
+
+### 1. The tokenizer is exact and about 110 times faster than the reference
+
+The Rust tokenizer and a short Python implementation of the same algorithm were given 10,000 random
+strings (ASCII, accented letters, Japanese, emoji, digits) and 10,000 corpus sentences.
+
+| | |
+|---|---|
+| Texts with identical token ids | 20,000 of 20,000 |
+| Texts restored exactly by decoding | 20,000 of 20,000 |
+| Rust, counting tokens | 144 MB/s |
+| Python reference | 1.3 MB/s |
+
+The Rust number is the call through ctypes on one 3 MB buffer, so it includes no per-call overhead worth
+mentioning; on short prompts the call overhead dominates and the figure does not apply.
+
+### 2. Estimating tokens from length is wrong in the direction that hurts
+
+A common shortcut is to bill or limit by `characters / 4`. The table compares that, and a divisor fitted to
+this corpus (5.2 characters per token), with the true count.
+
+![Estimated over true token counts](results/figures/token_estimates.png)
+
+| Text | True tokens per text | characters ÷ 5.2 | characters ÷ 4 |
+|---|---|---|---|
+| Sentences like the training text | 8.7 | 1.00 | 1.31 |
+| The same words, capitalised | 25.9 | 0.34 | 0.44 |
+| The same words, upper case | 43.1 | 0.20 | 0.26 |
+| Numbers and identifiers | 54.4 | 0.23 | 0.30 |
+| Another language (Japanese) | 105.1 | 0.07 | 0.09 |
+
+Values are estimated tokens divided by true tokens. Any text the tokenizer was not trained on falls apart
+into small pieces, so a length-based estimate under-counts it by a factor of two to fourteen. Those are
+exactly the requests that cost the model the most work. The size of the effect is exaggerated here: this
+tokenizer has 218 merges learned from 64 distinct words, while a production tokenizer has tens of thousands
+of merges and degrades far more gently. The direction is general; the factors are not.
+
+### 3. The gateway adds a third of a millisecond
+
+The same Python client sent each of 400 prompts directly to a model server and through the gateway, in
+alternation.
+
+| | Direct | Through the gateway | Median added |
+|---|---|---|---|
+| Time to first token, no artificial delay | 1.40 ms | 1.81 ms | 0.36 ms |
+| Whole request, no artificial delay | 4.53 ms | 4.85 ms | 0.29 ms |
+| Time to first token, 5 ms per token | 6.40 ms | 6.90 ms | 0.49 ms |
+| Whole request, 5 ms per token | 35.10 ms | 35.42 ms | 0.44 ms |
+| Cache hit, whole request | | 0.19 ms | |
+
+Medians. Both arms run on the same two cores as the model server and the client, so this is an upper-ish
+estimate of the gateway's own cost and a poor estimate of anything involving a network.
+
+### 4. Reserving `max_tokens` without a refund wastes three quarters of the allowance
+
+A key with 3,000 tokens per minute was hammered by four clients for 30 seconds, each request asking for up
+to 32 tokens. Completions here end at the end of a sentence, so they used 9.7 tokens on average while 35
+were reserved.
+
+| | Requests served | Tokens used | Allowance in 30 s | Used |
+|---|---|---|---|---|
+| Reserve, then refund the unused part | 461 | 4,469 | 4,500 | 99.3% |
+| Reserve only | 128 | 1,226 | 4,500 | 27.2% |
+
+The allowance is the full bucket at the start (3,000) plus the refill over 30 seconds (1,500). Neither
+variant ever exceeded it; the busiest 60-second window in the ledger, computed in SQL, was 4,469 tokens.
+That window also shows the other property of a token bucket: a key can spend up to twice its per-minute
+figure in its first minute.
