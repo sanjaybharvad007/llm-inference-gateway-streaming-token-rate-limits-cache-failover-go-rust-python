@@ -1,0 +1,63 @@
+{
+  "requests": 3000,
+  "distinct_prompts_as_typed": 259,
+  "distinct_after_normalising": 100,
+  "modes": {
+    "no_cache": {
+      "hit_rate": 0.0,
+      "wrong_hits": 0,
+      "wrong_per_hit": 0.0,
+      "wrong_per_request": 0.0,
+      "tokens_billed": 27883,
+      "mean_ms": 5.342416026011051,
+      "wrong_among_misses": 0,
+      "tokens_saved_fraction": 0.0
+    },
+    "exact": {
+      "hit_rate": 0.9136666666666666,
+      "wrong_hits": 0,
+      "wrong_per_hit": 0.0,
+      "wrong_per_request": 0.0,
+      "tokens_billed": 2490,
+      "mean_ms": 0.690646855675368,
+      "wrong_among_misses": 0,
+      "tokens_saved_fraction": 0.9106982749345479
+    },
+    "normalised": {
+      "hit_rate": 0.9666666666666667,
+      "wrong_hits": 332,
+      "wrong_per_hit": 0.11448275862068966,
+      "wrong_per_request": 0.11066666666666666,
+      "tokens_billed": 933,
+      "mean_ms": 0.3982795246617267,
+      "wrong_among_misses": 0,
+      "tokens_saved_fraction": 0.966538751210415
+    }
+  },
+  "capacity_sweep": [
+    {
+      "capacity": 5,
+      "hit_rate": 0.13733333333333334
+    },
+    {
+      "capacity": 10,
+      "hit_rate": 0.24266666666666667
+    },
+    {
+      "capacity": 20,
+      "hit_rate": 0.37566666666666665
+    },
+    {
+      "capacity": 40,
+      "hit_rate": 0.5366666666666666
+    },
+    {
+      "capacity": 80,
+      "hit_rate": 0.7
+    },
+    {
+      "capacity": 160,
+      "hit_rate": 0.858
+    }
+  ]
+}
