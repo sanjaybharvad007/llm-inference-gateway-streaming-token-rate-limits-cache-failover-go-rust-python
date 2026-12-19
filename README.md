@@ -293,3 +293,64 @@ Three things in this table:
 
 In all eight runs exactly one request failed that no configuration could save: the one whose stream was in
 progress on the server at the moment it failed. Its client had already received tokens.
+
+### 8. Least-in-flight finds a slow server without being told
+
+Two servers, one four times slower per token (12 ms against 3 ms).
+
+![Throughput by balancing policy](results/figures/balance.png)
+
+| Clients | Policy | Requests/s | Mean latency | Share sent to the slow server |
+|---|---|---|---|---|
+| 1 | Round robin | 19.8 | 50.5 ms | 50% |
+| 1 | Least in-flight | 19.5 | 51.3 ms | 50% |
+| 2 | Round robin | 25.8 | 77.9 ms | 50% |
+| 2 | Least in-flight | 56.1 | 35.7 ms | 20% |
+| 4 | Round robin | 26.0 | 155.2 ms | 50% |
+| 4 | Least in-flight | 55.6 | 72.2 ms | 20% |
+
+With one client there is never a request in flight when the next is placed, so the policy has no signal and
+behaves like round robin. With two or more it more than doubles throughput. Round robin is stuck at the
+rate at which the slow server can serve its half.
+
+## What did not work
+
+- **Normalised cache keys as a default.** The first design folded case and spacing always, since the hit
+  rate is higher. Measuring the answers against the model showed the 11% wrong-hit rate above, and
+  normalisation became an option that is off unless configured.
+- **Charging `max_tokens` and leaving it at that.** It is the simplest safe rule and it was the first
+  implementation. Finding 4 is the measurement that replaced it. The switch (`reserve_only`) is still in
+  the configuration so the experiment can be repeated.
+- **Round robin with a breaker.** Expected to be as good as least-in-flight once the bad server is
+  excluded; its median during an outage is about half again as high (104 ms against 70 ms) for the reason given in finding 7. It was left as it is and
+  documented, and least-in-flight is the default.
+- **Retrying a failed stream.** An early version retried any failed attempt. For a streaming client that
+  repeats the tokens already delivered. The rule is now: retry only while nothing has been sent. For
+  non-streaming requests nothing is sent until the end, so they can still be retried after partial output,
+  and a test covers each case.
+- **A token limit as protection for other tenants.** It is in finding 5: it protects the median only.
+- **The first rate-limit test.** It assumed a two-letter prompt is one token; unseen text is one token per
+  byte. The gateway was right and the test's arithmetic was wrong.
+
+## Limitations
+
+- **The model is a toy.** 474 tokens, 2 layers, trained on 64 distinct words. Latencies of a few
+  milliseconds per request say nothing about real inference. Experiments that need realistic timing add an
+  artificial delay per token and say so.
+- **One machine, two cores.** Clients, gateway and model servers compete for the same CPUs. There is no
+  network between them. All latency numbers include that contention.
+- **Model servers handle one generation at a time**, behind a lock, to stand in for one accelerator. There
+  is no batching of concurrent requests, which is where a real inference server gets its throughput.
+- **Limits and cache live in one gateway process.** Running two gateways would give each key twice its
+  allowance and two separate caches. Sharing that state (for example in Redis) is not implemented.
+- **State is lost on restart.** Buckets refill to full, the cache is empty, breakers are closed.
+- **The upstream timeout covers the whole request**, not the gap between tokens. That is fine for
+  completions of a few milliseconds and wrong for long generations; a per-token idle timeout would be the
+  proper fix.
+- **Each experiment was run once.** No confidence intervals. Differences of a few percent between rows
+  should not be read as real; the findings above rest on differences of a factor of two or more.
+- **Completions can end one token past the sentence.** Tokens begin with their leading whitespace, so the
+  token that contains the newline also contains the next word (`"\nthe"`). The server stops after it.
+- **No TLS, no key storage.** Keys are plain strings in the configuration file.
+- **The "wrong hit" measure compares text**, so it counts any difference, however slight.
+- **The Java and TypeScript clients have no connection pooling options or timeouts beyond the defaults.**
