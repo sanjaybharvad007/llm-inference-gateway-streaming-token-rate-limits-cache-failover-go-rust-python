@@ -61,3 +61,37 @@ the original token count would be a one-line change.
 `least_inflight` picks the available server with the fewest requests in progress and rotates among equals.
 `round_robin` takes turns. Both skip servers already tried for this request and servers whose breaker is
 open.
+
+### Circuit breaker
+
+Closed, open, half-open. A run of consecutive failures opens it. After the cooldown exactly one request is
+let through as a trial; success closes the breaker and failure reopens it for another cooldown. A client
+that disconnects is not counted as a failure of the server.
+
+### Streaming and retry
+
+The gateway reads the model server's events line by line and writes each piece to the client immediately,
+flushing after every one. The response status and headers go out with the first piece. That is what makes
+the retry rule possible: until the first piece, the client has seen nothing, and the request can be moved
+to another server without the client knowing.
+
+### Ledger and metrics
+
+The ledger is one JSON object per line, appended under a lock. `/metrics` exposes the same counters in the
+Prometheus text format. The ledger is the record of truth; the SQL reports read only the ledger.
+
+## Model server (Python)
+
+A decoder-only transformer with learned position embeddings, trained with AdamW on next-token prediction.
+The server is the standard library's threaded HTTP server. It holds a lock during generation so that one
+replica runs one generation at a time. It decodes tokens to bytes and only emits a piece when the bytes
+form complete UTF-8, so a character split across two tokens is never sent in halves.
+
+`--token-delay-ms` and `--fail-rate` exist for the experiments.
+
+## Clients
+
+Both clients parse the event stream incrementally and treat a stream that ends without its final event as
+an error carrying the text received so far. The TypeScript client can wait and retry on 429 using the
+server's `retry_after_seconds`, up to a limit the caller sets. The Java client depends only on the JDK,
+which is why it contains a small JSON reader.
