@@ -1,0 +1,74 @@
+{
+  "texts": 20000,
+  "identical_to_reference": 20000,
+  "decode_restores_text": 20000,
+  "vocabulary": 474,
+  "merges": 218,
+  "corpus_bytes_per_token": 5.220679366536608,
+  "distinct_words_in_corpus": 64,
+  "rust_megabytes_per_second": 144.06620839087827,
+  "python_reference_megabytes_per_second": 1.2986561830536516,
+  "speedup": 110.93483423158386,
+  "length_estimates": {
+    "sentences like the training text": {
+      "calibrated": {
+        "estimated_over_true": 1.0,
+        "mean_abs_error_percent": 5.636099521039995
+      },
+      "divide_by_4": {
+        "estimated_over_true": 1.305169841634152,
+        "mean_abs_error_percent": 30.516984163415195
+      },
+      "true_tokens_per_text": 8.714,
+      "characters_per_token": 5.220679366536608
+    },
+    "the same words, capitalised": {
+      "calibrated": {
+        "estimated_over_true": 0.3361947568433033,
+        "mean_abs_error_percent": 66.38052431566967
+      },
+      "divide_by_4": {
+        "estimated_over_true": 0.4387912575474064,
+        "mean_abs_error_percent": 56.12087424525936
+      },
+      "true_tokens_per_text": 25.9195,
+      "characters_per_token": 1.7551650301896256
+    },
+    "the same words, upper case": {
+      "calibrated": {
+        "estimated_over_true": 0.20238288779989316,
+        "mean_abs_error_percent": 79.76171122001068
+      },
+      "divide_by_4": {
+        "estimated_over_true": 0.2641440416192489,
+        "mean_abs_error_percent": 73.58559583807511
+      },
+      "true_tokens_per_text": 43.057,
+      "characters_per_token": 1.0565761664769957
+    },
+    "numbers and identifiers": {
+      "calibrated": {
+        "estimated_over_true": 0.22869057975097898,
+        "mean_abs_error_percent": 77.13094202490213
+      },
+      "divide_by_4": {
+        "estimated_over_true": 0.29848004775680764,
+        "mean_abs_error_percent": 70.15199522431924
+      },
+      "true_tokens_per_text": 54.4425,
+      "characters_per_token": 1.1939201910272306
+    },
+    "another language": {
+      "calibrated": {
+        "estimated_over_true": 0.06630436804309708,
+        "mean_abs_error_percent": 93.36956319569029
+      },
+      "divide_by_4": {
+        "estimated_over_true": 0.08653846153846154,
+        "mean_abs_error_percent": 91.34615384615384
+      },
+      "true_tokens_per_text": 105.144,
+      "characters_per_token": 0.34615384615384615
+    }
+  }
+}
