@@ -48,3 +48,46 @@ def test_both_replicas_serve_traffic(cl):
     for prompt in corpus.prompts(12, seed=3):
         assert client.complete(cl.url, KEY, prompt, max_tokens=4).ok
     assert {r["backend"] for r in cl.records()[before:]} == {"replica-0", "replica-1"}
+
+
+def test_unknown_key_is_refused(cl):
+    out = client.complete(cl.url, "nobody", "the service", max_tokens=4)
+    assert out.status == 401
+
+
+def test_cache_returns_the_same_answer_and_bills_nothing(model_dir):
+    with cluster.Cluster(model_dir, config={"cache": {"capacity": 100}}) as c:
+        first = client.complete(c.url, KEY, "the queue accepted", max_tokens=12)
+        second = client.complete(c.url, KEY, "the queue accepted", max_tokens=12, stream=True)
+        assert not first.final["cached"] and second.final["cached"]
+        assert second.text == first.text and second.final["usage"] == first.final["usage"]
+        sampled = client.complete(c.url, KEY, "the queue accepted", max_tokens=12, temperature=1.0)
+        assert not sampled.final["cached"]
+        rows = c.records()
+        assert [r["outcome"] for r in rows] == ["ok", "cached", "ok"]
+        assert rows[1]["prompt_tokens"] == rows[1]["completion_tokens"] == 0
+
+
+def test_request_limit(model_dir):
+    with cluster.Cluster(model_dir, keys={"limited": {"rpm": 5}, "other": {}}) as c:
+        statuses = [client.complete(c.url, "limited", "the service", max_tokens=2).status for _ in range(8)]
+        assert statuses == [200] * 5 + [429] * 3
+        refused = client.complete(c.url, "limited", "the service", max_tokens=2)
+        assert refused.final["limit"] == "requests" and 0 < refused.final["retry_after_seconds"] <= 12
+        assert int(refused.headers["Retry-After"]) >= 1
+        assert client.complete(c.url, "other", "the service", max_tokens=2).ok      # another key is unaffected
+
+
+def test_token_limit_counts_real_usage(model_dir, tok):
+    """Reservations are refunded down to what was used, so the allowance buys real tokens, not max_tokens."""
+    with cluster.Cluster(model_dir, keys={"limited": {"tpm": 100}}) as c:
+        used, served = 0, 0
+        for _ in range(40):
+            out = client.complete(c.url, "limited", "the service returned", max_tokens=40, temperature=1.0, seed=served)
+            if out.status == 429:
+                assert out.final["limit"] == "tokens"
+                break
+            used += out.final["usage"]["total_tokens"]
+            served += 1
+        assert served >= 5, "without refunds only two requests reserving 43 tokens each would fit in 100"
+        assert 100 - 43 < used <= 100 + 5                    # stopped when 43 could no longer be reserved; a little refills meanwhile
