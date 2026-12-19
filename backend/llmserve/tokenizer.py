@@ -50,3 +50,55 @@ class Tokenizer:
             if n <= cap:
                 return buf.raw[:n]
             cap = n
+
+    def decode(self, ids) -> str:
+        return self.decode_bytes(ids).decode("utf-8", errors="replace")
+
+    def __del__(self):
+        if getattr(self, "_h", None):
+            self._lib.tok_free(self._h)
+            self._h = None
+
+
+# ---- reference implementation: the algorithm written the obvious way, used only by tests ------------------
+
+def reference_words(data: bytes) -> list:
+    out, start, i = [], 0, 0
+    space = b" \t\n\r\x0b\x0c"
+    while i < len(data):
+        while i < len(data) and data[i] in space:
+            i += 1
+        while i < len(data) and data[i] not in space:
+            i += 1
+        out.append(data[start:i])
+        start = i
+    return out
+
+
+def reference_load(merges_path) -> list:
+    lines = pathlib.Path(merges_path).read_text().split("\n")
+    assert lines[0] == "bpetok 1"
+    return [tuple(int(x) for x in line.split()) for line in lines[1:] if line]
+
+
+def reference_encode(merges: list, data: bytes) -> list:
+    rank = {pair: i for i, pair in enumerate(merges)}
+    out = []
+    for word in reference_words(data):
+        tokens = list(word)
+        while True:
+            candidates = [(rank[p], p) for p in zip(tokens, tokens[1:]) if p in rank]
+            if not candidates:
+                break
+            r, pair = min(candidates)
+            merged, i = [], 0
+            while i < len(tokens):
+                if i + 1 < len(tokens) and (tokens[i], tokens[i + 1]) == pair:
+                    merged.append(256 + r)
+                    i += 2
+                else:
+                    merged.append(tokens[i])
+                    i += 1
+            tokens = merged
+        out.extend(tokens)
+    return out
