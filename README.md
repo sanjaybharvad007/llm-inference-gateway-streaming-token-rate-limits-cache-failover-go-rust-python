@@ -354,3 +354,81 @@ rate at which the slow server can serve its half.
 - **No TLS, no key storage.** Keys are plain strings in the configuration file.
 - **The "wrong hit" measure compares text**, so it counts any difference, however slight.
 - **The Java and TypeScript clients have no connection pooling options or timeouts beyond the defaults.**
+
+## What was not run
+
+- No GPU. The model trains and serves on CPU.
+- Docker: the `Dockerfile` was written and never built.
+- GitHub Actions: the workflow was written and never executed.
+- macOS and Windows. The Makefile switches the library extension to `.dylib` on macOS; that branch has not
+  been exercised.
+- A real Prometheus server scraping `/metrics`.
+- More than three model servers, more than seven concurrent clients, runs longer than 30 seconds.
+- Any real language model, and any real traffic.
+- The TypeScript command-line program is run by the tests but not type-checked (it needs `@types/node`);
+  the client library is type-checked.
+
+## Reproducing the numbers
+
+```bash
+make build
+python experiments/run_all.py     # about six minutes; writes results/*.json
+python scripts/report.py          # redraws results/figures/*.png
+```
+
+| File | Experiment | Finding |
+|---|---|---|
+| `results/tokenizer.json` | `experiments/exp_tokenizer.py` | 1, 2 |
+| `results/overhead.json` | `experiments/exp_overhead.py` | 3 |
+| `results/ratelimit.json` | `experiments/exp_ratelimit.py` | 4, 5 |
+| `results/cache.json` | `experiments/exp_cache.py` | 6 |
+| `results/failover.json` | `experiments/exp_failover.py` | 7 |
+| `results/balance.json` | `experiments/exp_balance.py` | 8 |
+
+The tokenizer, the model's training and greedy generation are deterministic. Everything involving time
+(latency, throughput, which request happens to be in flight when a server dies) varies from run to run.
+[docs/experiments.md](docs/experiments.md) describes each experiment's setup.
+
+## Layout
+
+```text
+tokenizer/          Rust: BPE tokenizer, C interface (bpetok.h), command-line tool
+gateway/            Go: limiter, cache, balancer and breaker, proxy, main; tests beside each file
+backend/llmserve/   Python: corpus, tokenizer binding and reference, model, server, process harness, client, ledger
+sdk/typescript/     TypeScript client and tests
+sdk/java/           Java client, JSON reader, test program
+sql/                schema.sql, usage.sql (six named reports)
+tests/              pytest: tokenizer, model, server, whole system, clients, SQL
+experiments/        one script per experiment
+scripts/            report.py (figures), demo.sh
+results/            JSON written by the experiments, figures
+docs/               design, configuration, experiments
+```
+
+## Testing
+
+`make test` runs all of it.
+
+| Suite | Tests | What it covers |
+|---|---|---|
+| Rust (`cargo test`) | 10 | Training determinism, encode and decode round trips, file format, word splitting |
+| Go (`go test`) | 40 | Buckets with a fake clock, cache eviction and expiry, breaker states, balancing, and the proxy against fake model servers that fail in four ways |
+| TypeScript (`node --test`) | 10 | Event parser split at every byte position, streaming, error and rate-limit handling |
+| Java (main-based) | 9 | JSON reader, streaming, errors, against the JDK's built-in HTTP server |
+| Python (`pytest`) | 50 | Tokenizer against the reference, model, server, the whole system as real processes, all three clients against the real gateway, SQL reports |
+| **Total** | **119** | |
+
+The Go suite also passes under `go test -race`.
+
+## References
+
+- Sennrich, Haddow, Birch. *Neural Machine Translation of Rare Words with Subword Units.* 2016. Byte-pair encoding.
+- Vaswani et al. *Attention Is All You Need.* 2017.
+- Nygard. *Release It!* 2007. The circuit breaker pattern.
+- Mitzenmacher. *The Power of Two Choices in Randomized Load Balancing.* 2001. Why load-aware placement beats blind placement.
+- WHATWG HTML Standard, *Server-sent events*.
+- Prometheus, *Exposition formats*.
+
+## License
+
+MIT
