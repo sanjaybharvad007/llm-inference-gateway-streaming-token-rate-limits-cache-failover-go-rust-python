@@ -1,0 +1,13 @@
+[package]
+name = "bpetok"
+version = "1.0.0"
+edition = "2021"
+description = "Byte-pair-encoding tokenizer: training, encoding, decoding, and a C interface"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "bpetok"
+path = "src/main.rs"
